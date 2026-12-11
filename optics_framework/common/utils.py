@@ -1040,16 +1040,15 @@ def load_config(default_config: dict) -> dict:
         return default_config
 
     try:
-        # Expect proper JSON in the env var
         incoming = json.loads(env_config)
-        if not isinstance(incoming, dict):
-            internal_logger.info("Failed to load config from env: top-level JSON must be an object")
-            return default_config
-        merged = {**default_config, **incoming}
-        return merged
-    except Exception as e:
-        internal_logger.info(f"Failed to load config from env: {e}")
-        return default_config
+    except json.JSONDecodeError as e:
+        raise OpticsError(Code.E0501, message="TEST_SESSION_ENV_VARIABLES is not JSON", cause=e) from e
+    if not isinstance(incoming, dict):
+        raise OpticsError(
+            Code.E0501,
+            message=f"TEST_SESSION_ENV_VARIABLES is not a JSON object: it holds a {type(incoming).__name__}.",
+        )
+    return {**default_config, **incoming}
 
 def parse_special_key(text: str) -> Optional[SpecialKey]:
     """
