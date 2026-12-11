@@ -7,7 +7,56 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-11 ~15:40 UTC: #2139
+
+**Issue:** [#2139 fix(completion): on Windows Git Bash, `optics completion` writes a .bashrc line bash cannot read, and stops with EOFError when stdin is NUL](https://github.com/mozarkai/optics-framework/issues/2139)
+
+**Status:** READY FOR REVIEW
+
+**Branch:** `fix/2139-completion-git-bash` (commit `526a9880`)
+**Compare:** https://github.com/mozarkai/optics-framework/compare/main...harshrawat-14:optics-framework:fix/2139-completion-git-bash
+
+**Root cause:** `update_shell_rc` in `optics_framework/helper/autocompletion.py` built the `source` line from the native `Path`. On Windows that gives `C:\Users\...\optics_completion.sh`, and Git Bash reads those backslashes as escapes. On Windows, stdin redirected from NUL also reports `isatty()` as True, so `Confirm.ask` read EOF and the `EOFError` reached the CLI as "Unexpected error".
+
+**What changed (one file):** `optics_framework/helper/autocompletion.py`
+- The source line is now built once, after the shell check, from `completion_file.as_posix()`. On Windows that is `C:/Users/...`, which Git Bash reads. On Linux and macOS the line is byte-for-byte what it was before.
+- A new private `_confirmed()` wraps `Confirm.ask`. On EOF it ends the prompt line and returns False, so the rc file is left alone and the manual line is printed, the same as for a non-TTY stdin.
+- The docstring now mentions EOF.
+
+**Architecture unaffected:** the only caller, `AutocompletionCommand.execute` in `cli.py`, is unchanged. The function signature is the same, and there is no new module or dependency. This mirrors how `quickstart.py` already catches `EOFError` around a rich prompt.
+
+**Tests added (`tests/units/helpers/test_autocompletion.py`):**
+- `test_bashrc_sources_the_script_by_a_path_bash_can_read` answers yes. It checks that the appended line is the forward-slash path with no backslash, and that a second run reports "already enabled" and leaves `.bashrc` unchanged. The backslash part only bites on Windows, where `tmp_path` has backslashes; the upstream CI matrix includes windows-latest.
+- `test_no_answer_prints_the_source_line_and_leaves_the_rc_file_untouched` is parametrized for non-TTY stdin and for a TTY that hits EOF.
+- Also checked by hand on a real pty with stdin at EOF (`script ... < /dev/null`). On main it fails with `EOFError`. On the branch it prints the prompt, a newline, then the manual line, and the rc file is untouched.
+
+**Full suite** (extras appium, selenium, playwright, mcp, metrics, tn3270, ble; 1456 tests). The main-code run used the branch's test tree, so the new tests ran against main too:
+- branch: 15 failed, 3 errors.
+- main code: the same 15 failed and 3 errors, plus the new EOF test (DID NOT handle EOF). That confirms the reproduction.
+- No new failures. The shared ones are environmental, as in the #2021 entry: Selenium integration (no server), the tn3270 TLS e2e test, the Selenium params of `test_typed_password` and `test_web_gestures`, and 3 collection errors from the missing `httpx`.
+
+**Lint:** pre-commit on the changed files passes (ruff, ruff-tests, test quality, layer order, sonar, bandit, whitespace, gitleaks). `cz check` passes on the commit.
+
+**Double-check before raising the PR:**
+1. Not run on real Windows. The `as_posix()` conversion is standard pathlib behaviour, and the upstream Windows CI will exercise the new test.
+2. A Windows user who already has the old backslash line gets no cleanup. The new line differs, so a second `optics completion` appends the working line, but the old broken line stays and still prints its error until it is removed by hand. That may be worth a note in the PR.
+3. A home path containing spaces is still not quoted. That was already true on every OS before this change, and quoting would change the duplicate detection for existing users, so it is out of scope.
+4. The commit carries no AI co-author trailer, because CLAUDE.md forbids one.
+
+**Suggested PR title:** `fix(completion): write a bash-readable source path and treat EOF as no answer (#2139)`
+
+**Suggested PR description:**
+> Fixes #2139.
+>
+> - The `source` line written to `~/.bashrc`/`~/.zshrc`, and the one printed for manual setup, now uses the path's forward-slash form (`C:/Users/<you>/.optics/optics_completion.sh`), which Git Bash reads. Linux and macOS lines are unchanged.
+> - EOF at the consent prompt (Windows reports stdin from NUL as a terminal) now counts as no answer: the rc file is left untouched and the manual line is printed, as for a non-TTY stdin, instead of stopping with `EOFError`.
+>
+> Tests: `tests/units/helpers/test_autocompletion.py` covers the appended line, the duplicate check, and the non-TTY and EOF paths.
 
 ---
 
