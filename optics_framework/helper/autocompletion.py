@@ -326,14 +326,23 @@ def _manual_instruction(rc_file: Path, source_line: str) -> str:
             f"  {source_line.strip()}")
 
 
+def _confirmed(question: str) -> bool:
+    # On Windows, stdin redirected from NUL reports isatty() as True and reads as EOF.
+    try:
+        return Confirm.ask(question, default=True)
+    except EOFError:
+        print()
+        return False
+
+
 def update_shell_rc(shell: Optional[str] = None):
     """Enable shell autocompletion — with consent.
 
     The ``~/.optics/optics_completion.*`` scripts are always generated. The
     rc-file mutation itself is gated: with a TTY stdin the user is asked
-    before anything is appended, and a decline (or a non-TTY stdin, which
-    cannot answer prompts) leaves the rc file untouched and prints the manual
-    ``source`` line instead."""
+    before anything is appended, and a decline (or a non-TTY stdin or EOF,
+    which cannot answer prompts) leaves the rc file untouched and prints the
+    manual ``source`` line instead."""
     zsh_path, bash_path = write_completion_scripts()
     home = Path.home()
     if shell is None:
@@ -341,14 +350,14 @@ def update_shell_rc(shell: Optional[str] = None):
     if "zsh" in shell:
         rc_file = home / ".zshrc"
         completion_file = zsh_path
-        source_line = f"source {completion_file}\n"
     elif "bash" in shell:
         rc_file = home / ".bashrc"
         completion_file = bash_path
-        source_line = f"source {completion_file}\n"
     else:
         print("Unsupported shell. Only bash and zsh are supported.")
         return
+    # Git Bash on Windows reads `\` in C:\Users\... as escapes; it reads C:/Users/... as the path.
+    source_line = f"source {completion_file.as_posix()}\n"
 
     # Avoid duplicate source lines
     if rc_file.exists():
@@ -358,9 +367,7 @@ def update_shell_rc(shell: Optional[str] = None):
             print(f"Autocompletion already enabled in {rc_file}")
             return
 
-    if not sys.stdin.isatty() or not Confirm.ask(
-        f"Add autocompletion to {rc_file}?", default=True
-    ):
+    if not sys.stdin.isatty() or not _confirmed(f"Add autocompletion to {rc_file}?"):
         print(_manual_instruction(rc_file, source_line))
         return
 
