@@ -7,8 +7,26 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-12 ~UTC morning run: no issue picked
+
+**Status:** NO SUITABLE ISSUE
+
+**Setup:** the fork's `main` was fast-forwarded to `upstream/main` (`62b740bb..f54874d8`) and pushed. No branch was created and no code was changed.
+
+**What was checked:** every open upstream issue from #2140 down to about #1856 (the first four pages of the 451 open issues), against the first seven pages of open PRs and each issue's own page. None qualified:
+- **Open PR already fixes it** (the usual pattern is the reporter opening PR N+1 right after issue N): #2140 (#2141), #2121 (#2122), #2111 (#2112), #2109 (#2110), #2106 (#2107), #2105 (#2118), #2097 (#2098), #2094 (#2096), #2093 (#2095), #2084 (#2085), #2075 (#2076), #2066 (#2067), #2064 (#2065), #2063 (#2068), #2062 (#2074 / #2070), #2061 (#2071), #2057 (#2058), #2056 (#2087), #2054 (#2055), #2048 to #2043 (#2049 to #2053), #2041, #2037, #2035, #2033, #2031 (#2032), #2029 (#2030), #2026, #2022, #2016, #2015, #2013, #2010, #2007 (#2008), #2006 (#2012), #2003 (#2004), #2001 (#2002), #1999 (#2000), #1997 (#1998), #1995 (#1996), #1993 (#1994), #1989 (#1516 / #1992), #1986 (#1987), #1984 (#1985), #1982 (#1983), #1972, #1968, #1966, #1959, #1955 (#1958), #1950 (#1952), #1949 (#1951), #1946 (#1948), #1941 (#1942), #1940 (#1943), #1937, #1933, #1931, #1927, #1925, and #1905 to #1856 (#1906 to #1859).
+- **Superseded by another PR:** #2079 (maintainer closed #2080 in favour of #1090).
+- **Waiting on a maintainer to choose an approach, with the reporter offering to implement it:** #2135 (Appium partial XPath match) and #2136 (Invoke API failing on 5xx by default, a behaviour change).
+- **Features, redesigns, or work that needs real devices or paid services:** #2134, #2128, #2127, #2124, #2116, #2115, #2104, #2039, #2014, #1884, #1873.
+- **Already done by this routine:** #2139 and #2021 (see below).
+
+**Note for Harsh:** upstream's open-issue backlog is effectively saturated. Nearly every bug gets a PR from its reporter within minutes. Later runs should start from older issues (below #1856) or from the roadmap page, and still check for a PR first. If you know of an issue you'd like this routine to pick up, adding it to this log would let the next run go straight to it.
 
 ---
 
