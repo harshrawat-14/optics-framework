@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-14 | [#2173](https://github.com/mozarkai/optics-framework/issues/2173) | `fix/2173-stop-live-tree-on-interrupt` | READY FOR REVIEW |
 | 2026-12-14 | none | none | NO SUITABLE ISSUE |
 | 2026-12-13 | none | none | NO SUITABLE ISSUE |
 | 2026-12-13 | none | none | NO SUITABLE ISSUE |
@@ -14,6 +15,53 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-14 ~15:30 UTC run: #2173 live tree stays attached after an in-process interruption
+
+**Issue:** [#2173 fix(runner): live tree stays attached after an in-process interruption](https://github.com/mozarkai/optics-framework/issues/2173), opened by a maintainer (chinmayajha) as a follow-up from #1843. It is labelled `bug`, has no assignee, and has no linked branch or PR. A PR search for "2173" finds only the merged #1843.
+
+**Status:** READY FOR REVIEW
+
+**Branch:** `fix/2173-stop-live-tree-on-interrupt` (1 commit, `03435917`, on top of upstream main `464d23d6`)
+**Compare:** https://github.com/mozarkai/optics-framework/compare/main...harshrawat-14:optics-framework:fix/2173-stop-live-tree-on-interrupt
+
+**Setup:** the fork's `main` was fast-forwarded to `upstream/main` (`47ab6021..464d23d6`) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public web pages.
+
+**Root cause:** `ExecutionEngine.execute` (`optics_framework/common/execution.py`) starts the `TreeResultPrinter` live display. Its `finally` block logs "Stopping result printer live display" but never calls `stop_live()`. The only stop is at the end of `TestRunner.run_all` / `dry_run_all`, after their `try/finally`, so a `KeyboardInterrupt` or `SystemExit` raised during a keyword skips it. `TreeResultPrinter` is a process-wide singleton, so the Rich `Live` stays attached and keeps redrawing the stale tree under any later output in the same process.
+
+**What changed:**
+- `optics_framework/common/execution.py`: one line. `runner.result_printer.stop_live()` now runs in the engine's existing `finally`, which started the display. `stop_live` is a no-op once stopped, and `NullResultPrinter.stop_live` does nothing.
+- `tests/integration/test_run_report.py`: new `test_a_tree_run_stopped_inside_a_keyword_lets_go_of_the_terminal`, parametrized over `KeyboardInterrupt` and `SystemExit`. A keyword raises the stop inside a `run_project(..., output=OutputMode.TREE)` run. The test then prints to the console and asserts that only that text is written, with no stale tree redrawn after it. It fails on main, where the tree is redrawn, and passes on the branch.
+
+**Why the architecture is unaffected:** no new layer, abstraction, API or dependency. The engine that starts the display now also stops it, in the `finally` that already claimed to do so. On the normal path, `run_all` still stops the display at the same point as before, so output order, log quieting and the final tree are unchanged. Only the interrupted path changes.
+
+**Blast radius checked:** `ExecutionEngine.execute` has one caller (`helper/execute.py`, via `run_project`). Both runner types expose `result_printer`: `TestRunner` has a tree or null printer, and `PytestRunner` always has a `NullResultPrinter`. Nothing else calls `start_live` or `stop_live`. `optics serve`, MCP and live mode do not use the tree printer.
+
+**Tests:**
+- Full suite, main (`464d23d6`): 25 failed, 1758 passed, 99 skipped, 1 xfailed, 3 collection errors.
+- Full suite, branch: 25 failed, 1760 passed, 99 skipped, 1 xfailed, 3 collection errors.
+- The failed and error lists are identical: **0 new failures**, and the +2 passes are the new test's two rows. The 25 pre-existing failures are environment problems in this container: Selenium/web journeys fail on a ChromeDriver/Chrome version mismatch, and devices tests cannot start a session. The 3 collection errors come from no `httpx` module being importable (from `httpx2`) in this venv.
+- Run with `poetry install --with dev,test -E appium -E selenium -E playwright -E mcp -E metrics -E tn3270 -E pytesseract`, serially; xdist is not installed.
+
+**Lint:** `poetry run pre-commit run --files <changed>` passes every hook: ruff, bandit, check_tests, check_layers, sonar-lint, gitleaks and the rest. sonar-lint first flagged S5778 (two calls inside `pytest.raises`); the fix was to compute `str(tmp_path)` before the block.
+
+**Double-check before raising the PR:**
+- The issue asks for "one owner that stops it in a finally block or a context manager, rather than adding another `stop_live()` call". The engine's `finally` is that owner. The end-of-`run_all` stop was deliberately kept, because removing it would move the stop after `finish_run_artifacts`. That would change when console logs are quieted on the normal path. If the maintainer wants only one call, the follow-up is to drop the stops in `run_all` / `dry_run_all` and accept that ordering change.
+- The test patches `FlowControl.evaluate` on the class, so the step uses `total` rather than `${total}`, because the patch bypasses the `@raw_params` decorator. Its `finally` stops the singleton's display, so a failure cannot leave a live tree drawing over later tests.
+- The commit message has no AI co-author line, per the repo's CLAUDE.md.
+
+**Suggested PR title:** `fix(runner): stop the live tree when a run is stopped inside a keyword`
+
+**Suggested PR description:**
+> Fixes #2173.
+>
+> `ExecutionEngine.execute` starts the tree printer's live display but never stopped it; only `TestRunner.run_all`/`dry_run_all` did, after their own `try/finally`. A `KeyboardInterrupt` or `SystemExit` during a keyword skipped that call, so Rich's `Live` stayed attached to the `TreeResultPrinter` singleton and kept redrawing a stale tree under later output in the same process.
+>
+> The engine now stops the display in the `finally` that already logged "Stopping result printer live display". `stop_live` is idempotent, so the normal path still stops at the end of `run_all` exactly as before.
+>
+> **Test:** `test_a_tree_run_stopped_inside_a_keyword_lets_go_of_the_terminal` (in `tests/integration/test_run_report.py`, as the issue suggests) runs a tree-mode project through `run_project`, stops it inside a keyword with `KeyboardInterrupt` or `SystemExit`, and asserts that later console output is not redrawn over by Rich. It fails on main and passes with the fix. The full suite has no new failures.
 
 ---
 
