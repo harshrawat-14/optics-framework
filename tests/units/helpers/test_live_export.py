@@ -44,6 +44,8 @@ def _controller(tmp_path, keyword_map, elements=None):
     ctrl.device, ctrl.config = None, SimpleNamespace(devices={})
     ctrl.session_id, ctrl.folder_path, ctrl._session_stamp = "live-1", str(tmp_path), STAMP
     ctrl._secret_names, ctrl._agent_elements = set(), set()
+    ctrl._stored_names, ctrl._unsaved_stores = set(), {}
+    ctrl._artifacts_dir = str(tmp_path / "no_artifacts")
     return ctrl
 
 
@@ -144,6 +146,22 @@ def test_a_marked_value_a_secret_element_and_a_typed_secret_never_reach_the_expo
     assert "zq9" not in written
     assert "k7w" not in written
     assert "enter_text //input[@type=password] <redacted>" in messages
+
+
+@pytest.mark.parametrize("keyword,run", [
+    ("speak", lambda speech, source="": None),
+    ("send_tones", lambda digits: None),
+    ("dial", lambda number: None),
+])
+def test_a_marked_value_said_to_the_device_is_saved_and_exported_only_as_a_secret(tmp_path, keyword, run):
+    ctrl = _controller(tmp_path, {keyword: run})
+    ctrl.run_keyword(f"{keyword} @:7k2")
+
+    saved = ctrl.save("Marked", "Marked_Value")
+    written = "".join(Path(path).read_text() for path in (saved.modules_path, saved.elements_path, ctrl.export()))
+
+    assert "${secret_value}" in Path(saved.modules_path).read_text()
+    assert "7k2" not in written
 
 
 def test_a_secret_a_keyword_returns_as_json_is_written_as_redacted(tmp_path):

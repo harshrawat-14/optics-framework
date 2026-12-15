@@ -1613,29 +1613,30 @@ def test_a_journey_answers_dialogs_uploads_files_and_keeps_both_downloads(tmp_pa
 
 
 # A one-time code is shorter than the log masking masks, so only the recording and the export keep it out.
-def test_optics_live_saves_and_exports_a_marked_prompt_answer_only_as_a_secret(tmp_path):
+@pytest.mark.parametrize("page,steps,saved_step,shown", [
+    ("tools.html", ["handle_dialogs accept @:7k2", "press_element Ask"], "Handle Dialogs,accept,${secret_value}", "Got <redacted>"),
+    ("clipboard.html", ["set_clipboard_text @:7k2", "press_element Paste"], "Set Clipboard Text,${secret_value}", "Pasted"),
+    ("clipboard.html", ["enter_text 'Invite code' @:7k2"], "Enter Text,Invite code,${secret_value}", "Invite code"),
+])
+def test_optics_live_saves_and_exports_a_marked_value_only_as_a_secret(tmp_path, page, steps, saved_step, shown):
     from optics_framework.helper.live import ActionStatus, LiveController
 
     (tmp_path / "config.yaml").write_text(CONFIG, encoding="utf-8")
     live = LiveController(str(tmp_path))
     try:
-        ran = [live.run_keyword(step).status for step in (
-            f"launch_app {(FIXTURE / 'tools.html').as_uri()}",
-            "handle_dialogs accept @:7k2",
-            "press_element Ask",
-        )]
-        saved = live.save("Dialogs", "Answer_Prompt")
+        ran = [live.run_keyword(step).status for step in (f"launch_app {(FIXTURE / page).as_uri()}", *steps)]
+        saved = live.save("Marked", "Marked_Value")
         exported = pathlib.Path(live.export()).read_text(encoding="utf-8")
     finally:
         live.teardown()
     modules = pathlib.Path(saved.modules_path).read_text(encoding="utf-8")
     elements = pathlib.Path(saved.elements_path).read_text(encoding="utf-8")
 
-    assert "Answer_Prompt,Handle Dialogs,accept,${secret_value}" in modules
+    assert f"Marked_Value,{saved_step}" in modules
     assert "secret_value,<redacted>" in elements
-    assert "Got <redacted>" in exported
+    assert shown in exported
     assert "7k2" not in modules + elements + exported
-    assert ran == [ActionStatus.PASS] * 3
+    assert ran == [ActionStatus.PASS] * (len(steps) + 1)
 
 
 @pytest.mark.parametrize("engine", JOURNEY_ENGINES)

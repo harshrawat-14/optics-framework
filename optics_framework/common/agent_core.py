@@ -852,6 +852,17 @@ def typed_secret(field: Field, value: str, elements: Collection[str] = ()) -> bo
     return any(is_secret(field[0], field[1], raw) for raw in field[2])
 
 
+def written_secret(value: str, field: Field | None, elements: Collection[str] = ()) -> bool:
+    """Whether a value a step writes is a new secret: marked ``@:`` or registered, else typed into a secret ``field``.
+
+    ``field`` is None for a value that goes into no field on the screen (the clipboard, Speak, tones, a prompt answer).
+    A ``${name}`` the caller fills from ``elements`` is a reference, never a new secret.
+    """
+    if not value or whole_var_name(value) in elements:
+        return False
+    return is_secret_value(value) or (field is not None and typed_secret(field, value, elements))
+
+
 def mask_typed_secret(value: str) -> None:
     """Mask ``value`` in every log line from now on; called before the keyword that types it can log it."""
     register_config_secret("secret", value)
@@ -1123,10 +1134,7 @@ class AgentSession:
             ):
                 mask_typed_secret(utils.strip_sensitive_prefix(payload))
             return False
-        if fieldless:
-            secret = is_secret_value(written)
-        else:
-            secret = typed_secret(into, written, known) or is_secret_value(written)
+        secret = written_secret(written, None if fieldless else into, known)
         if secret:
             mask_typed_secret(utils.strip_sensitive_prefix(written))
         return secret
