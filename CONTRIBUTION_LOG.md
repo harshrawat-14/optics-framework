@@ -7,7 +7,8 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
-| 2026-12-15 | [#2213](https://github.com/mozarkai/optics-framework/issues/2213) | `fix/2213-live-save-marked-values` | READY FOR REVIEW |
+| 2026-12-15 | none (best candidate #2215 parts 1-2, blocked by chromedriver mismatch) | none | NO SUITABLE ISSUE |
+| 2026-12-15 | [#2213](https://github.com/mozarkai/optics-framework/issues/2213) | `fix/2213-live-save-marked-values` | READY FOR REVIEW (competing upstream PR #2232) |
 | 2026-12-14 | [#2173](https://github.com/mozarkai/optics-framework/issues/2173) | `fix/2173-stop-live-tree-on-interrupt` | READY FOR REVIEW |
 | 2026-12-14 | none | none | NO SUITABLE ISSUE |
 | 2026-12-13 | none | none | NO SUITABLE ISSUE |
@@ -16,6 +17,28 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-15 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the clone was shallow, so it was unshallowed first. The fork's `main` was then fast-forwarded to `upstream/main` (`10dfe04c..4dc68b8c`) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages: issue pages 1 and 2, and PR pages 1 and 2 (#2146 to #2237).
+
+**Heads-up on an earlier branch:** darved2305 has opened **PR #2232** "fix(live): keep marked values out of the files /save writes, deciding secrets in one place as MCP does". It fixes #2213, the same issue as our `fix/2213-live-save-marked-values`. Compare the two before raising ours; if #2232 is accepted, ours is redundant.
+
+**Candidates and why each was skipped:**
+- **#2215, parts 1 and 2** (`AppiumFindElement` on iOS web and `AppiumWeb.locate` still use `is_displayed()` instead of the shared `VISIBLE_RECTS_JS` rule). This was the best candidate: it is scoped, a maintainer wrote the fix, and nobody has claimed it. Part 3 is claimed by SyedMoin-lab (PR #2235).
+  - It was **skipped because it cannot be tested here.** The tests that cover it (`test_selenium_journey.py`, `ChromeOnAPhone`) need chromedriver to match Chrome. This container has Chrome 158 but chromedriver 147, and downloading a matching chromedriver was blocked.
+  - **Worth picking up in a run where Selenium journeys work.** For part 2, replace the `target.is_displayed()` check in `AppiumWeb.locate` with the `VISIBLE_RECTS_JS` call. For part 1, have `_is_located_and_displayed` use `_SHOWN_ON_TV_JS` on web views, not only on TV.
+- **#2177** (Press Keycode reads key names differently on each driver): it asks for a cross-driver key-parsing redesign, and PR #2212 (Huzaifa9559) already covers the Playwright part.
+- **#2178** (on Windows, `DELETE .../stop` can hang): it can only be reproduced on Windows.
+- **#2175** (document MCP named tokens): the files to change are in the docs-site repo, which is not in this fork.
+- **Already have an open PR:** #2179 (#2200), #2174 (#2181, #2172), #2136 (#2171), #2135 (#2150), #2128 (#2156), #2205 (#2208), #2203 (#2206), #2202 (#2204), #2197 (live part in #2226), #2186 (#2231), #2188 (#2233).
+- **Feature trackers or maintainer decisions:** the rest of page 1 (#2180 to #2219) and #2214, which waits on a Docker pin.
+
+**Tests or lint:** none run, since there was no code change. The env setup (`poetry install --with dev,test -E appium -E selenium -E playwright`) succeeded.
 
 ---
 
