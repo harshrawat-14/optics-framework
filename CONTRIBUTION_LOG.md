@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-15 | [#2213](https://github.com/mozarkai/optics-framework/issues/2213) | `fix/2213-live-save-marked-values` | READY FOR REVIEW |
 | 2026-12-14 | [#2173](https://github.com/mozarkai/optics-framework/issues/2173) | `fix/2173-stop-live-tree-on-interrupt` | READY FOR REVIEW |
 | 2026-12-14 | none | none | NO SUITABLE ISSUE |
 | 2026-12-13 | none | none | NO SUITABLE ISSUE |
@@ -15,6 +16,70 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-15 ~03:30 UTC run: #2213 optics live /save writes marked values in clear
+
+**Issue:** [#2213 optics live /save writes a marked @: clipboard, Speak, tone or typed value to modules.csv in clear](https://github.com/mozarkai/optics-framework/issues/2213). A maintainer (chinmayajha) opened it on 2026-12-14 as a follow-up to #1815. It has no assignee, no comments, and no linked branch or PR. None of the newest PRs (#2159 to #2222) touches live secrets.
+
+**Status:** READY FOR REVIEW
+
+**Branch:** `fix/2213-live-save-marked-values` (1 commit, `f932402d`, on top of upstream main `10dfe04c`)
+**Compare:** https://github.com/mozarkai/optics-framework/compare/main...harshrawat-14:optics-framework:fix/2213-live-save-marked-values
+
+**Setup:** the clone was shallow, so it was unshallowed first. The fork's `main` was then fast-forwarded to `upstream/main` (`464d23d6..10dfe04c`, 124 commits) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages.
+
+**Other candidates skipped:**
+- #2205, #2203 and #2202 already have open PRs (#2208, #2206 and #2204).
+- #2199 ("main is red") is covered by the merged #2222.
+- #2219 needs a maintainer decision about stateless HTTP MCP auth.
+- The rest of page 1 are feature or extension trackers.
+
+**Root cause:** live decided which values are secret on its own, in `LiveController._typed_secret`. A value counted as secret only when it was typed into a secret field (`TYPED_VALUE_PARAMS`) or was a marked Handle Dialogs answer (`_ANSWER_PARAMS`). So a marked `@:` value given to Set Clipboard Text, Speak, Send Tones or Dial, or typed into a plain field, was saved in clear to `modules.csv`. MCP's `AgentSession._mask_if_secret` records the same steps as `<redacted>` secret elements.
+
+**What changed:**
+- `optics_framework/common/agent_core.py`: new `written_secret(value, field, elements)`, now the only place that decides whether a value is secret. A value is secret when it is marked `@:` or registered, or when it is typed into a secret field (`field` is None for a value that goes into no field). A whole `${name}` that names an element stays a reference. `_mask_if_secret` now calls it, and its result there is unchanged because known names return earlier.
+- `optics_framework/helper/live.py`:
+  - `_typed_secret` calls `written_secret` and reads the value through `VALUE_PARAMS`, as MCP does. `_ANSWER_PARAMS` and `_SECRET_PARAMS` are removed.
+  - `TYPED_VALUE_PARAMS` still decides which steps have a target field, so live reads the screen for no new keyword.
+  - `_trace_typed` now masks a marked value's `@:` marker first, so the export still shows `@:<redacted>` for a marked value.
+- `tests/integration/test_playwright_journey.py`: the live journey `test_optics_live_saves_and_exports_a_marked_prompt_answer_only_as_a_secret` became the table `test_optics_live_saves_and_exports_a_marked_value_only_as_a_secret`. Its rows are Handle Dialogs, Set Clipboard Text, and Enter Text into a plain field. Each row runs `/save` and `/export`, then checks that the value is in none of `modules.csv`, `elements.csv` or `trajectory.json`.
+- `tests/units/helpers/test_live_export.py`: new driverless table `test_a_marked_value_said_to_the_device_is_saved_and_exported_only_as_a_secret` covers Speak, Send Tones and Dial, which need audio hardware. Its `_controller` helper gained the three attributes `save()` reads.
+- The 5 new rows fail on main and pass on the branch. The Handle Dialogs row passes on both.
+
+**Why the architecture is unaffected:** there is no new layer, dependency or public API. The issue asks for exactly this move: one function in `agent_core` that both MCP and live call, with `_ANSWER_PARAMS` removed. Live now also calls `bind` for the clipboard, audio and assert keywords. `bind` can only raise `ValueError`, which `_typing` already catches.
+
+**Blast radius checked:** `written_secret`, `_typed_secret`, `_typing` and `_trace_typed` are called only from `live.py` and `_mask_if_secret`. `typed_secret` and `mask_typed_secret` are unchanged.
+
+**Tests:**
+- Full suite on main (`10dfe04c`): 42 failed, 2049 passed, 112 skipped, 1 xfailed, 13 errors.
+- Full suite on the branch: 42 failed, 2054 passed, 112 skipped, 1 xfailed, 13 errors.
+- The failure and error lists are identical: **0 new failures**. The +5 passes are the new rows (6 rows replace 1 old test).
+- The pre-existing failures are environment problems:
+  - Chrome and ChromeDriver versions do not match.
+  - The device and Appium tests need hardware.
+  - `httpx` had to be pip-installed into the venv before the MCP tests would collect.
+- **Regression caught and fixed before pushing:** the first full run failed `test_devices_live.py::test_a_code_that_one_browser_shows_...`. A failed `enter_text #password ${code}` registered the literal `${code}` as a secret, so a later reference became a secret element. The `${name}` guard in `written_secret` fixes it, and the second full run is clean.
+
+**Lint:** `pre-commit` passes on every changed file (ruff, bandit, check_tests, check_layers, sonar-lint, gitleaks, commitizen).
+
+**Double-check before raising the PR:**
+- **Wider secret detection (deliberate):** live now treats a marked value as secret in `assert_text`, `assert_sound`, `assert_speech` and `assert_speech_means` too, and also a registered secret typed into a plain field. MCP already does both through `VALUE_PARAMS`. Replaying such a step needs its secret element filled in.
+- **Trajectory display change:** a marked Handle Dialogs answer, or a marked value typed into a password field, now shows as `@:<redacted>` in the export instead of `<redacted>`. Neither shows the secret.
+- **Kept on purpose:** `TYPED_VALUE_PARAMS` stays for field focus and self-heal, as the issue says.
+- **Commit message:** it has no AI co-author line, per the repo's CLAUDE.md.
+
+**Suggested PR title:** `fix(live): save a marked clipboard, Speak, tone or typed value only as a secret`
+
+**Suggested PR description:**
+> Fixes #2213.
+>
+> `optics live` decided on its own which written values were secret (`_typed_secret` with `TYPED_VALUE_PARAMS` and `_ANSWER_PARAMS`). So `/save` wrote a marked `@:` value in clear to `modules.csv` for Set Clipboard Text, Speak, Send Tones, Dial, and text typed into a plain field. MCP records these as `<redacted>` secret elements.
+>
+> The decision now lives in one function, `agent_core.written_secret`. A value is secret when it is marked `@:` or registered, or when it is typed into a secret field. A `${name}` that names an element stays a reference. `AgentSession._mask_if_secret` and `LiveController._typed_secret` both call it, and live reads the value through `VALUE_PARAMS`, so `_ANSWER_PARAMS` is removed. `TYPED_VALUE_PARAMS` still decides field focus.
+>
+> **Tests:** the Playwright live journey is now a table covering Handle Dialogs, Set Clipboard Text, and Enter Text into a plain field. Each row runs `/save` and `/export`, then checks that the value is in none of `modules.csv`, `elements.csv` or `trajectory.json`. A driverless table covers Speak, Send Tones and Dial. The full suite has no new failures.
 
 ---
 
