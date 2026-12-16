@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-16 | none (best candidate #2215 parts 1-2, blocked: chromedriver mismatch, download blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | none (best candidate #2215 parts 1-2, blocked by chromedriver mismatch) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | [#2213](https://github.com/mozarkai/optics-framework/issues/2213) | `fix/2213-live-save-marked-values` | READY FOR REVIEW (competing upstream PR #2232) |
 | 2026-12-14 | [#2173](https://github.com/mozarkai/optics-framework/issues/2173) | `fix/2173-stop-live-tree-on-interrupt` | READY FOR REVIEW |
@@ -17,6 +18,42 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-16 ~03:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the fork's `main` already matched `upstream/main` (`4dc68b8c`), so nothing was pushed to it. The GitHub REST API is still refused for `mozarkai/optics-framework`. Issues and PRs were read from github.com's public pages: the newest issues, all three pages of open `bug` issues, the filters "no assignee, no linked PR" for bugs and for unlabelled issues, and PRs #2207 to #2241.
+
+**No new issues since the last run:** #2219 is still the newest. Page 1 was assessed last run.
+
+**Candidates and why each was skipped:**
+- **#2215, parts 1 and 2** (Appium web visibility): still the best candidate, and still untestable here. Chrome is 158 but chromedriver is 147. This run tried to fetch a matching chromedriver through npm, and **auto mode blocked that download**. A run with a matching chromedriver (or Harsh approving that download) could pick it up. The plan is in the 2026-12-15 afternoon entry.
+- **Older bugs that have an open linked PR:**
+
+  | Issue | Linked PR |
+  |---|---|
+  | #1898 | #1907 |
+  | #1966 | #1969 |
+  | #1458 | #1459 |
+  | #1466 | #1475 |
+  | #1369 | #1370 |
+  | #1105 | #1106 |
+  | #1358 | #1359 |
+  | #1222 | #1234 |
+
+  The issues listed on bug pages 2 and 3 also show linked PRs or are claimed.
+- **#2044** (dry_run misses a `${name}` inside an element value): the reporter (SyedMoin-lab) claimed it. A maintainer has also pushed commits that reference it, though they are not on main yet.
+- **#1233** (error-detection hidden XML nodes): claimed by Akashkapoor11, and still waiting on a maintainer scope decision.
+- **#2105** (screenshots only when needed): a cross-cutting perf change, not a scoped bug.
+- **#497:** assigned to chinmayajha.
+- **#507** (`_alloc_time_for_strategy`) and **#1303** (`event_name` AttributeError) no longer apply on main: the function is gone, and `_event_sdk` is set.
+- **#341** (`GET /v1/keywords` lists `pagesource` and `screenshot`): already fixed on main, as a commenter noted. Harsh may want to suggest closing it; nothing was posted.
+- **#2177, #2178, #2175** and the feature trackers: skipped for the same reasons as last run.
+
+**Tests or lint:** none run, since there was no code change.
 
 ---
 
