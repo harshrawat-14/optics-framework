@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-16 | none (all 26 new issues #2246-#2301 have an open PR or are claimed; #2215 still blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-16 | none (best candidate #2215 parts 1-2, blocked: chromedriver mismatch, download blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | none (best candidate #2215 parts 1-2, blocked by chromedriver mismatch) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | [#2213](https://github.com/mozarkai/optics-framework/issues/2213) | `fix/2213-live-save-marked-values` | READY FOR REVIEW (competing upstream PR #2232) |
@@ -18,6 +19,52 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-16 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the fork's `main` was fast-forwarded to `upstream/main` (`4dc68b8c..15799050`) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages: issue pages 1 and 2 and PR pages 1 and 2 (#2235 to #2309).
+
+**New issues since the last run (#2246 to #2301) and why each was skipped:**
+- **An open PR already covers it:**
+
+  | Issue | PR |
+  |---|---|
+  | #2301 | #2302 |
+  | #2292 | #2291 |
+  | #2288 | #2290 |
+  | #2284 | #2285 |
+  | #2280 | #2281 |
+  | #2278 | #2279 |
+  | #2275 | #2276 |
+  | #2272 | #2273 |
+  | #2269 | #2270 |
+  | #2267 | #2268 |
+  | #2265 | #2266 |
+  | #2263 | #2264 |
+  | #2261 | #2262 |
+  | #2259 | #2260 |
+  | #2255 | #2256 |
+  | #2253 | #2254 |
+  | #2250 | #2251 |
+  | #2248 | #2249 |
+  | #2246 | #2247 |
+
+  Margesh06 files each issue together with its fix.
+- **#2283** (a module defined in two files runs only one): the author, haybraham360, says in the issue that they want to work on it. It also waits on a maintainer decision: stop with `E0503`, or allow an explicit override.
+- **#2299** (rate-limit bucket test): it follows Innowayshinesps' own open PR #2297.
+- **#2298** (docs for rate-limit variables): the change belongs in the docs site, which is not in this fork.
+- **#2293** (test for killing a Windows worker): it needs Windows.
+- **#2296 and #2295:** maintainer feature trackers, too large for one run.
+- **#2215, parts 1 and 2:** still blocked. Chrome is still 158 and chromedriver still 147 (`/opt/node22/bin/chromedriver`). The plan is in the 2026-12-15 afternoon entry.
+- **Older issues (#2219 and below):** unchanged since the last two runs; see those entries.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:** most new bugs now arrive with a PR from the same author on the same day. Free issues may be rare from now on. Getting a chromedriver that matches Chrome into this environment would unblock #2215, for example through the environment's setup script.
 
 ---
 
