@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-17 | [#2331](https://github.com/mozarkai/optics-framework/issues/2331) | `fix/2331-deep-yaml-stops-run` | READY FOR REVIEW |
 | 2026-12-16 | none (all 26 new issues #2246-#2301 have an open PR or are claimed; #2215 still blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-16 | none (best candidate #2215 parts 1-2, blocked: chromedriver mismatch, download blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | none (best candidate #2215 parts 1-2, blocked by chromedriver mismatch) | none | NO SUITABLE ISSUE |
@@ -19,6 +20,55 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-17 ~03:30 UTC run: #2331, a deeply nested project YAML is skipped instead of stopping the run
+
+**Issue:** [#2331](https://github.com/mozarkai/optics-framework/issues/2331), "A deeply nested project YAML is skipped with a logged RecursionError instead of stopping the run" (by chinmayajha, opened 2026-12-16, no assignee, no comments, no linked PR).
+
+**Status:** READY FOR REVIEW
+
+**Branch:** `fix/2331-deep-yaml-stops-run` (one commit, `d87d910c`, on top of `upstream/main` `d26f1358`)
+**Compare:** https://github.com/mozarkai/optics-framework/compare/main...harshrawat-14:optics-framework:fix/2331-deep-yaml-stops-run
+
+**Setup:** the fork's `main` was fast-forwarded to `upstream/main` (`15799050..d26f1358`) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages. No open PR mentions #2331 or RecursionError in project YAML. Open PR #2181 ("show the same reader error on every surface") touches nearby reader code and is older; check that it does not conflict.
+
+**Root cause:** `_ProjectLoader` (from PR #1811) overrides `compose_node` and `compose_mapping_node`, so each YAML level costs about two stack frames. A file nesting a few hundred levels raises a bare `RecursionError` from `parse_yaml`. That is not a `yaml.YAMLError`, so it got past the readers that refuse a bad file. `_try_load_config_from_yaml`'s `except Exception` logged it and dropped the file, and the run went on without it.
+
+**What changed:**
+- `optics_framework/common/config_handler.py`: `parse_yaml` and `compose_yaml` catch `RecursionError` and raise `ProjectYamlError(E0501, "<file> nests too deep to read. Flatten it, or split it into smaller files.")`. A small private helper, `_nests_too_deep`, builds that error.
+- `tests/units/helpers/test_execute.py`: new `TestAProjectYamlFileNestedTooDeep`. It covers 500 levels in an API file's `json_schema` (the issue's case) and in an element value (flow sequence), each through `run_project` and `dryrun_main`. It asserts the run stops with `Cannot start: E0501` and names the file.
+
+**Why the architecture is unaffected:** no new layer, dependency or public API. `ProjectYamlError` already exists and is already a `yaml.YAMLError`. Every caller of `parse_yaml`, `load_project_yaml` and `compose_yaml` was checked:
+- `execute`, `live`, `doctor`, `project_edit`, `config_manager`, `data_reader` and `Optics._parse_config` catch `yaml.YAMLError` or `OpticsError`. They now treat such a file as unreadable, as they treat any other bad file.
+- `quickstart` and `project_config` catch `Exception`, or nothing, so they behave as before, just with a clearer error.
+- Files below the limit parse exactly as before. The 150-level schema row in `test_invoke_api_extract.py` still passes.
+
+**Tests:**
+- Without the fix, all 4 new cases fail: the run does not stop, and the panel shows no E0501. With the fix, all 4 pass.
+- Full suite (`pytest --no-cov`, with the CI extras installed), run on `main` and on the branch:
+  - Results: `main` had 2624 passed, 50 failed, 13 errors, 90 skipped, 1 xfailed. The branch had 2628 passed, with exactly the same 50 failed and 13 errors.
+  - All 55 failing test IDs are identical on both runs. Every one is a Selenium/Chrome test that fails because chromedriver 147 cannot drive Chrome 158 in this container. The branch adds no new failures.
+  - The 90-minute wrapper timeout cut off pytest's final count line, so these counts come from the progress output.
+- Lint: `pre-commit run --files` on both changed files passed every hook, including ruff, test quality, layer order, sonar rules, bandit and gitleaks. `cz check` passes on the commit message.
+
+**For Harsh to double-check:**
+- The issue's proposed fix covers `parse_yaml` only. I also covered `compose_yaml`, which `project_edit` (live `/save` edits) uses on the same text, so that path refuses the file the same way instead of crashing. Drop that part if you prefer the narrower change.
+- The test depth is 500. 300 already fails on Linux, but 500 leaves margin on platforms where the stack limit differs.
+- #2114 lowered the json_schema "too deep" test from 300 to 150 because of this bug. Raising it back is left out to keep the diff focused. It could be a follow-up, but at 300 the file would now be refused while it is read, not by the schema check.
+- The commit has no Co-Authored-By line, per the repo's CLAUDE.md.
+
+**Suggested PR title:** `fix(config): stop the run on a project YAML nested too deep to read (#2331)`
+
+**Suggested PR description:**
+> Fixes #2331.
+>
+> `_ProjectLoader` overrides `compose_node` and `compose_mapping_node`, so each YAML level costs about two stack frames. A project file nesting a few hundred levels (for example an API's `json_schema`) raised a bare `RecursionError`. That is not a `YAMLError`, so discovery logged it, dropped the file and ran on; `Invoke API` later failed with "API not found".
+>
+> `parse_yaml` and `compose_yaml` now raise `ProjectYamlError` (E0501, "<file> nests too deep to read"). Every reader now refuses the file the same way it refuses any other unreadable project YAML: `optics execute` and `optics dry_run` stop before starting, and `doctor`, `live` and project edits report a bad file.
+>
+> Tests: `TestAProjectYamlFileNestedTooDeep` in `tests/units/helpers/test_execute.py` covers a deep API `json_schema` and a deep element value, through both `run_project` and `dryrun_main`.
 
 ---
 
