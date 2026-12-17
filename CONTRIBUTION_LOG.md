@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-17 | none (all new issues #2334-#2397 have an open PR except #2337 and #2336, both unsafe) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | [#2331](https://github.com/mozarkai/optics-framework/issues/2331) | `fix/2331-deep-yaml-stops-run` | READY FOR REVIEW |
 | 2026-12-16 | none (all 26 new issues #2246-#2301 have an open PR or are claimed; #2215 still blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-16 | none (best candidate #2215 parts 1-2, blocked: chromedriver mismatch, download blocked) | none | NO SUITABLE ISSUE |
@@ -20,6 +21,51 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-17 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the fork's `main` was fast-forwarded to `upstream/main` (`d26f1358..67b01374`) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages: issue page 1 (#2334 to #2397) and PR pages 1 and 2 (#2323 to #2403).
+
+**Heads-up on an earlier branch:** desaipiyush67-design has opened **PR #2353**, "fix(config): refuse a project YAML that nests too deep instead of skipping it". It targets #2331, the same issue as our `fix/2331-deep-yaml-stops-run`. Compare the two before raising ours; if #2353 is accepted, ours is redundant.
+
+**New issues and why each was skipped:**
+- **An open PR already covers it:**
+
+  | Issue | PR |
+  |---|---|
+  | #2397 | #2398 |
+  | #2395 | #2396 |
+  | #2393 | #2394 |
+  | #2391 | #2392 |
+  | #2389 | #2390 |
+  | #2387 | #2388 |
+  | #2385 | #2386 |
+  | #2378 | #2380 |
+  | #2375 | #2376 |
+  | #2373 | #2374 |
+  | #2371 | #2372 |
+  | #2369 | #2370 |
+  | #2367 | #2368 |
+  | #2365 | #2366 |
+  | #2363 | #2364 |
+  | #2361 | #2362 |
+  | #2359 | #2360 |
+  | #2357 | #2358 |
+  | #2355 | #2356 |
+  | #2342, #2341 | #2400, #2399 |
+  | #2339 | #2340 |
+  | #2334 | #2335, #2354 |
+- **#2337** (a driver or source that cannot start is retried on every keyword): no PR, but it needs a design decision, so it is not safe to fix without one. The issue asks `InstanceFallback` to remember an instance that "cannot start" (E0102 or `is_dead_session_error`). But E0102 is also raised for "page not initialized" (`playwright.py`, `selenium.py`) when a keyword runs before `launch_app`. If those failures were remembered, the instance would be skipped for the whole session, including the later `launch_app` that would start it. It also overlaps the logging change in open PR #2335. It is worth doing once a maintainer says which failures count as "cannot start".
+- **#2336** (keep one dispatch loop once #1602 adds `call_with_instance`): it waits on #1602.
+- **Older issues:** unchanged; see earlier entries. #2215 parts 1 and 2 remain blocked by the chromedriver mismatch.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:** almost every new bug now arrives with a PR from its author. Free issues are rare. #2337 is the only free bug, and it needs a maintainer to say which errors mean "cannot start".
 
 ---
 
