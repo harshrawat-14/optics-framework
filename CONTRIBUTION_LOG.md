@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-18 | none (new #2404 and #2408: #2404 has PR #2405, #2408 needs a devcontainer decision; #2337 now has PR #2407) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | none (all new issues #2334-#2397 have an open PR except #2337 and #2336, both unsafe) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | [#2331](https://github.com/mozarkai/optics-framework/issues/2331) | `fix/2331-deep-yaml-stops-run` | READY FOR REVIEW |
 | 2026-12-16 | none (all 26 new issues #2246-#2301 have an open PR or are claimed; #2215 still blocked) | none | NO SUITABLE ISSUE |
@@ -21,6 +22,24 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-18 ~03:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the fork's `main` was fast-forwarded to `upstream/main` (`67b01374..b045150b`) and pushed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages: issue page 1 (#2337 to #2408) and PR page 1 (#2364 to #2407).
+
+**New since the last run, and why each was skipped:**
+- **[#2404](https://github.com/mozarkai/optics-framework/issues/2404)** ("Assert Presence 'Saved' passes on a screen that still shows the Save button"): its author opened **PR #2405** ("fix(text): keep a typo from matching another form of the same verb").
+- **[#2408](https://github.com/mozarkai/optics-framework/issues/2408)** ("browser tests fail in the devcontainer because Google Chrome is not installed"): no PR. Skipped for three reasons. It is a devcontainer setup change that this container cannot build or test. The author asks maintainers to choose between `postCreateCommand` and a devcontainer feature, and has not checked ARM64. The author also offers to open the PR once a direction is chosen.
+- **#2337** (a driver or source that cannot start is retried on every keyword): now covered by **PR #2407** from Dineshjnld ("fix(fallback): skip unavailable instances for the rest of the session"). The last run's concern still applies to that PR: E0102 is also raised for "page not initialized" before `launch_app`.
+- **Other issues on page 1:** unchanged. Each still has the open PR listed in the 2026-12-17 ~15:30 entry. #2215 parts 1 and 2 are still blocked by the chromedriver mismatch.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:** before raising `fix/2331-deep-yaml-stops-run`, check whether competing PR #2353 is still open.
 
 ---
 
