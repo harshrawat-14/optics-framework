@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-18 | none (#2416 offered by its author, #2411 needs a maintainer decision, #2410 has PR #2415, #2329 and #2317 covered or claimed) | none | NO SUITABLE ISSUE |
 | 2026-12-18 | none (new #2404 and #2408: #2404 has PR #2405, #2408 needs a devcontainer decision; #2337 now has PR #2407) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | none (all new issues #2334-#2397 have an open PR except #2337 and #2336, both unsafe) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | [#2331](https://github.com/mozarkai/optics-framework/issues/2331) | `fix/2331-deep-yaml-stops-run` | READY FOR REVIEW |
@@ -22,6 +23,28 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-18 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the fork's `main` already matched `upstream/main` (`b045150b`), so pushing it changed nothing. The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages: open issues page 1 (#2342 to #2416), the "no assignee, not linked to a PR" filter page 1 (102 issues; #2196 to #2416), and open PRs page 1 (#2374 to #2415).
+
+**New since the last run, and why each was skipped:**
+- **[#2416](https://github.com/mozarkai/optics-framework/issues/2416)** ("optics dry_run passes a Wait For Response whose status, JSONPath, condition or timeout every run refuses"): no PR yet, but the author (SyedMoin-lab) offers in the issue body to take it. The same author opened PR #2415 for #2410 within hours of filing it, so a parallel fix would most likely duplicate theirs. Of everything open, this is the best-scoped issue, so if it is still unclaimed at a later run, it is the first to pick.
+- **[#2411](https://github.com/mozarkai/optics-framework/issues/2411)** (Wait For Response on a revalidated 304 GET): the author asks maintainers whether to report the page's status (200) or the wire status (304). Tuhin-SnapD commented that the integration harness cannot reproduce the revalidation, so a regression test may not be trustworthy. PR #2415 also handles 304 on Chromium. Skipped: it needs a design decision and has no reliable reproduction.
+- **#2410:** covered by PR #2415.
+
+**Older issues in the "not linked to a PR" filter that earlier runs did not log:**
+- **#2329** (escaped `$${name}` in Condition, Read Data, Evaluate, named params, agent validation): every part is covered. PR #2403 covers Condition and Evaluate, PR #2406 covers agent validation, and the description of #2403 says Read Data overlaps #1155 and named params overlap #1176.
+- **#2317** (load API files in `optics mcp`): SyedMoin-lab claimed it on Dec 16 and asked maintainers to choose between two scopes.
+- All other issues in the filter were logged as skipped in earlier runs, either because a PR covers them or because they are blocked (#2215, #2336, #2408).
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:** competing PR #2353 for #2331 is still open and had review activity today (CodeRabbit, SonarCloud). Compare it with `fix/2331-deep-yaml-stops-run` before raising ours.
 
 ---
 
