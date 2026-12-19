@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-19 | [#2419](https://github.com/mozarkai/optics-framework/issues/2419) | `fix/2419-bom-json-body` | READY FOR REVIEW |
 | 2026-12-18 | none (#2416 offered by its author, #2411 needs a maintainer decision, #2410 has PR #2415, #2329 and #2317 covered or claimed) | none | NO SUITABLE ISSUE |
 | 2026-12-18 | none (new #2404 and #2408: #2404 has PR #2405, #2408 needs a devcontainer decision; #2337 now has PR #2407) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | none (all new issues #2334-#2397 have an open PR except #2337 and #2336, both unsafe) | none | NO SUITABLE ISSUE |
@@ -23,6 +24,54 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-19 ~03:30 UTC run: #2419, a JSON body that starts with a byte order mark
+
+**Issue:** [#2419](https://github.com/mozarkai/optics-framework/issues/2419), "Wait For Response returns a JSON body that starts with a byte order mark as a string on Playwright Firefox and Selenium Chrome" (SyedMoin-lab, Dec 18). It has no assignee and no linked PR, the author doesn't offer to fix it, and no open PR on page 1 (#2380 to #2422) mentions it.
+
+**Status:** READY FOR REVIEW
+
+**Branch:** `fix/2419-bom-json-body` (one commit, `69de569c`, on `main` `b045150b`)
+**Compare:** https://github.com/mozarkai/optics-framework/compare/main...harshrawat-14:optics-framework:fix/2419-bom-json-body
+
+**Setup:** the fork's `main` already matched `upstream/main` (`b045150b`). The GitHub REST API is still refused for `mozarkai/optics-framework`, so issues and PRs were read from github.com's public pages.
+
+**Root cause:** Playwright Firefox and Selenium Chrome pass a body's raw bytes, byte order mark (BOM) included, to `NetworkCapture`. `network_capture._decode` decoded them as plain `utf-8`, which keeps U+FEFF. `json.loads` then refuses the body, so it stays a string and `path=$.id` fails with E0401. The page's own `fetch().json()` drops the mark, as the Fetch standard's UTF-8 decode does.
+
+**What changed:**
+- `optics_framework/common/network_capture.py`: `_decode` now decodes with `utf-8-sig`, so one leading BOM is dropped. This is a one-line change plus a one-line comment explaining why. The fallback for invalid UTF-8 (a declared charset, then `utf-8` with `errors="replace"`) is unchanged.
+- `tests/integration/network_shop.py`: a new `/api/bom-json` route sends `EF BB BF {"id": 7}` as `application/json`. It sits in `_send_limited` beside the other decoded-body routes, so `do_GET` stays under Sonar's complexity limit.
+- `tests/integration/network_checks.py`: a new `("/api/bom-json", {"id": 7})` row in the existing `decoded_sizes` table. The Playwright, chrome-bridge and Selenium journeys already share that table.
+
+**Why the architecture is unaffected:** the change is one codec name in a private helper. No API, keyword, config, layer or dependency changes. `_decode` has two callers, `_finalize_body` (response bodies for every driver's capture) and `event_received` (server-sent event data). Both now drop one leading BOM, which is what the issue asks for.
+
+**Tests:**
+- **Reproduction:** a scratch script fed `NetworkCapture` the bytes `EF BB BF {"id":7}` the way the Selenium and Firefox sources do. Before the fix, `wait` returned `'\ufeff{"id": 7}'`. After it, `wait` returned `{'id': 7}`.
+- **New table row:** passes on Playwright Chromium and the chrome-bridge driver. Chromium already strips the BOM, so the row passed there **before** the fix as well. It can fail without the fix only on Selenium Chrome (every CI run) and Playwright Firefox (main-branch CI runs only). Neither could run in this container: chromedriver 147 doesn't match Chrome 158, and the Playwright Firefox download host is blocked.
+- **Full suite** (`pytest -n 4`, the CI command without coverage):
+  - `main`: 2749 tests collected, 55 failed or errored.
+  - Branch: 2752 collected, 56 failed or errored.
+  - New failures: none of our making. The one extra is the new Selenium row `test_decoded_size_controls_response_capture[chrome-/api/bom-json]`. It errors on the same chromedriver mismatch as its three sibling rows and every other Selenium test.
+  - The 55 baseline failures are all environment problems, the same set on both runs: chromedriver/Chrome mismatch, no emulators, no model downloads.
+- **Lint:** `pre-commit run --files` on the 3 files passes: ruff, ruff-tests, test quality, layer order, sonar rules, bandit, gitleaks. `cz check` accepts the commit message.
+
+**For Harsh to double-check:**
+1. The PR's CI should show the new Selenium Chrome row passing. A push run on main would also cover Playwright Firefox. This is the only place the fix runs end to end against a browser that keeps the BOM.
+2. Behaviour change: a `text/plain` body or an SSE `data` string that starts with U+FEFF now loses that one character. This matches `fetch().text()` and what the issue asks for, but say so in the PR.
+3. CLAUDE.md asks for no AI co-author trailers, so the commit has none.
+
+**Suggested PR title:** `fix(network): parse a JSON body that starts with a byte order mark (#2419)`
+
+**Suggested PR description:**
+> Fixes #2419.
+>
+> Playwright Firefox and Selenium Chrome pass a response body's raw bytes, BOM included, to `NetworkCapture`. `_decode` used plain `utf-8`, which kept U+FEFF, so `json.loads` refused the body and Wait For Response returned it as a string (`path=$.id` failed with E0401). It now decodes as `utf-8-sig`, dropping one leading BOM the way the Fetch standard's UTF-8 decode (and the page's own `fetch().json()`) does. This applies to response bodies and server-sent event data.
+>
+> Test: a `/api/bom-json` route in `network_shop.py` and a row in the shared `decoded_sizes` table, so the Playwright, chrome bridge and Selenium journeys all check that `{"id": 7}` comes back parsed. Chromium already strips the mark, so the row fails before this change only on Selenium Chrome and Playwright Firefox.
+
+**Other new issues this run:** #2421 (doctor logger state; its author says no current caller is affected), #2420 (Execute Script `return` on Playwright Firefox; needs Firefox, which can't be downloaded here), #2418 (Wait For Response loses a body across navigation; spans three drivers). #2416 is still open with no PR, but its author offered to take it. #2422 is a new PR for a different doctor issue.
 
 ---
 
