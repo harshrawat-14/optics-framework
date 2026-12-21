@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-21 | none (new #2448 claimed by bhushan4work and needs a dependency decision; new #2446 has PR #2447) | none | NO SUITABLE ISSUE |
 | 2026-12-21 | none (no new issues since #2433; new PRs #2438-#2444 touch no free issue) | none | NO SUITABLE ISSUE |
 | 2026-12-20 | none (only new issue #2433 has PR #2434 from its author; #2418, #2411, #2408 now have PRs #2437, #2436, #2435) | none | NO SUITABLE ISSUE |
 | 2026-12-20 | none (no new issues since #2427; everything open was already covered, claimed or blocked) | none | NO SUITABLE ISSUE |
@@ -28,6 +29,32 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-21 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except the `main` fast-forward)
+
+**Setup:** I fast-forwarded the fork's `main` from `b045150b` to `upstream/main` (`e2d5d810`) and pushed it. The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read github.com's public pages: open issues page 1 (#2369 to #2448) and open PRs page 1 (#2426 to #2454).
+
+**What changed since the last run:**
+- **New issues:**
+  - [#2448](https://github.com/mozarkai/optics-framework/issues/2448): tn3270 screenshots draw non-ASCII characters as '?' on OpenCV 4.x. bhushan4work commented "I'd like to work on this". Both proposed fixes need a maintainer decision: raise the OpenCV floor to 5.0 (which changes ASCII rendering and existing image templates), or draw the characters another way on 4.x. Skipped.
+  - [#2446](https://github.com/mozarkai/optics-framework/issues/2446): the tn3270 screen loses field colours and Graphic Escape characters. Its author already opened PR #2447. Skipped.
+- **New PRs:**
+  - bhushan4work: #2445, #2452, #2453 and #2454
+  - MJdevs2710: #2449, #2450 and #2451
+  - None of them overlaps our branches.
+
+**Why nothing was picked:** every other open issue is unchanged since earlier runs. Each one has an open PR, is claimed, or is blocked (#2215, #2336, #2219, macOS-only #1988).
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh (still open from earlier runs):**
+- Check PR #2429 against `fix/2419-bom-json-body`.
+- Check PR #2353 against `fix/2331-deep-yaml-stops-run`.
+- Check PR #2232 against `fix/2213-live-save-marked-values`.
 
 ---
 
