@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-22 | none (new #2457, #2458 have PRs #2460, #2461 from their author; #2459 builds on unmerged PR #2071) | none | NO SUITABLE ISSUE |
 | 2026-12-21 | none (new #2448 claimed by bhushan4work and needs a dependency decision; new #2446 has PR #2447) | none | NO SUITABLE ISSUE |
 | 2026-12-21 | none (no new issues since #2433; new PRs #2438-#2444 touch no free issue) | none | NO SUITABLE ISSUE |
 | 2026-12-20 | none (only new issue #2433 has PR #2434 from its author; #2418, #2411, #2408 now have PRs #2437, #2436, #2435) | none | NO SUITABLE ISSUE |
@@ -29,6 +30,36 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-22 ~03:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed)
+
+**Setup:** the fork's `main` already matched `upstream/main` (`e2d5d810`), so pushing it changed nothing. The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read github.com's public pages: open issues page 1 (#2375 to #2459) and open PRs page 1 (#2429 to #2461).
+
+**What changed since the last run:**
+- **New issues**, all from RAmPAtel007:
+  - [#2457](https://github.com/mozarkai/optics-framework/issues/2457): text matching accepts a word that differs only at its start. The author's PR #2460 covers it. Skipped.
+  - [#2458](https://github.com/mozarkai/optics-framework/issues/2458): Invoke API logs a password made only of words unmasked at DEBUG. The author's PR #2461 covers it. Skipped.
+  - [#2459](https://github.com/mozarkai/optics-framework/issues/2459): a YAML `expected_result.json_schema` reads `on`, `yes`, `no` or `2024` as a boolean or a number, so the check is skipped. There is no PR and no claim yet. Skipped for three reasons:
+    - The issue's own proposed fix adds `expected_result.json_schema` to the `as_json` key paths that open PR #2071 (for #2061) introduces. That PR is still open, and a reviewer requested changes on it.
+    - The existing `keep_text` rule (`_API_HEADER_PATHS`) can't be reused. It would turn `minimum: 5` and `const: true` into strings, which changes the schema's meaning.
+    - A fix on `main` would duplicate #2071's JSON-grammar walk and conflict with it. That is new parsing machinery, which this routine's rules forbid.
+    - It becomes a small, safe change once #2071 merges. Its author's pattern (PR N+1 right after issue N) also suggests a PR may follow.
+- **New PRs:** RAmPAtel007 opened #2460 and #2461. Neither overlaps our branches.
+
+**Why nothing was picked:** every older open issue is unchanged since earlier runs. Each one has an open PR, is claimed, or is blocked (#2215, #2336, #2219, macOS-only #1988).
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:**
+- #2459 becomes a good pick once PR #2071 merges: add `expected_result.json_schema` (both with and without the `api` prefix) to the `as_json` paths in `load_api_yaml`, plus one parametrized row per case from the issue.
+- Still open from earlier runs:
+  - Check PR #2429 against `fix/2419-bom-json-body`.
+  - Check PR #2353 against `fix/2331-deep-yaml-stops-run`.
+  - Check PR #2232 against `fix/2213-live-save-marked-values`.
 
 ---
 
