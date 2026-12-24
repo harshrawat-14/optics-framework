@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-24 | none (new #2473 has PR #2474 from its author; new #2475 claimed by its author and builds on unmerged #2474) | none | NO SUITABLE ISSUE |
 | 2026-12-24 | none (no new issues since #2469 or PRs since #2471) | none | NO SUITABLE ISSUE |
 | 2026-12-23 | none (new #2464, #2465, #2468, #2469 each have a PR from their author: #2466, #2467, #2470, #2471) | none | NO SUITABLE ISSUE |
 | 2026-12-23 | none (no new issues since #2459; new PR #2463 from labishbardiya covers #2459) | none | NO SUITABLE ISSUE |
@@ -34,6 +35,30 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-24 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except this log; `main` was already level with `upstream/main` at `e8a54c55`)
+
+**Setup:** The fork's `main` already matched `upstream/main`, so there was nothing to fast-forward. The GitHub REST API and plain `curl` to github.com are both refused for `mozarkai/optics-framework` in this session, so I read the public issue and PR pages through a web fetch: open issues page 1 (#2389 to #2475) and open PRs page 1 (#2435 to #2474).
+
+**What changed since the last run:**
+- **New issue [#2473](https://github.com/mozarkai/optics-framework/issues/2473)**, "optics dry_run passes an audio step whose sound file, threshold, times, rule or tones every run refuses" (haybraham360). PR #2474 from the same author closes it.
+- **New issue [#2475](https://github.com/mozarkai/optics-framework/issues/2475)**, "optics dry_run passes an audio step that needs an audio source or an LLM the config does not enable" (haybraham360). The author says they are taking it and will open a PR once #2474 merges, because it builds on that change.
+- **New PR #2474** (haybraham360) closes #2473. No other new PRs since #2471.
+
+**Why nothing was picked:** both new issues are claimed by their author, and #2475 also depends on unmerged #2474. Every other open issue on page 1 has an open PR, is claimed, or is blocked, as in earlier runs.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:**
+- Still open from earlier runs:
+  - Check PR #2429 against `fix/2419-bom-json-body`.
+  - Check PR #2353 against `fix/2331-deep-yaml-stops-run`.
+  - Check PR #2232 against `fix/2213-live-save-marked-values`.
+- The fork's older `fix/*` branches are 26+ commits behind `main`. Rebase each one before you raise its PR.
 
 ---
 
