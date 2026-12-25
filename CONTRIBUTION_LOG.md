@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-25 | none (no new issues since #2475; the only new PRs, #2476-#2479, are Harsh's own) | none | NO SUITABLE ISSUE |
 | 2026-12-24 | none (new #2473 has PR #2474 from its author; new #2475 claimed by its author and builds on unmerged #2474) | none | NO SUITABLE ISSUE |
 | 2026-12-24 | none (no new issues since #2469 or PRs since #2471) | none | NO SUITABLE ISSUE |
 | 2026-12-23 | none (new #2464, #2465, #2468, #2469 each have a PR from their author: #2466, #2467, #2470, #2471) | none | NO SUITABLE ISSUE |
@@ -18,23 +19,43 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-20 | none (only new issue #2433 has PR #2434 from its author; #2418, #2411, #2408 now have PRs #2437, #2436, #2435) | none | NO SUITABLE ISSUE |
 | 2026-12-20 | none (no new issues since #2427; everything open was already covered, claimed or blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-19 | none (new #2427, #2421, #2420, #2416 each have an open PR; #2418 claimed by its author) | none | NO SUITABLE ISSUE |
-| 2026-12-19 | [#2419](https://github.com/mozarkai/optics-framework/issues/2419) | `fix/2419-bom-json-body` | READY FOR REVIEW |
+| 2026-12-19 | [#2419](https://github.com/mozarkai/optics-framework/issues/2419) | `fix/2419-bom-json-body` | PR RAISED (#2476) |
 | 2026-12-18 | none (#2416 offered by its author, #2411 needs a maintainer decision, #2410 has PR #2415, #2329 and #2317 covered or claimed) | none | NO SUITABLE ISSUE |
 | 2026-12-18 | none (new #2404 and #2408: #2404 has PR #2405, #2408 needs a devcontainer decision; #2337 now has PR #2407) | none | NO SUITABLE ISSUE |
 | 2026-12-17 | none (all new issues #2334-#2397 have an open PR except #2337 and #2336, both unsafe) | none | NO SUITABLE ISSUE |
-| 2026-12-17 | [#2331](https://github.com/mozarkai/optics-framework/issues/2331) | `fix/2331-deep-yaml-stops-run` | READY FOR REVIEW |
+| 2026-12-17 | [#2331](https://github.com/mozarkai/optics-framework/issues/2331) | `fix/2331-deep-yaml-stops-run` | PR RAISED (#2477) |
 | 2026-12-16 | none (all 26 new issues #2246-#2301 have an open PR or are claimed; #2215 still blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-16 | none (best candidate #2215 parts 1-2, blocked: chromedriver mismatch, download blocked) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | none (best candidate #2215 parts 1-2, blocked by chromedriver mismatch) | none | NO SUITABLE ISSUE |
 | 2026-12-15 | [#2213](https://github.com/mozarkai/optics-framework/issues/2213) | `fix/2213-live-save-marked-values` | READY FOR REVIEW (competing upstream PR #2232) |
-| 2026-12-14 | [#2173](https://github.com/mozarkai/optics-framework/issues/2173) | `fix/2173-stop-live-tree-on-interrupt` | READY FOR REVIEW |
+| 2026-12-14 | [#2173](https://github.com/mozarkai/optics-framework/issues/2173) | `fix/2173-stop-live-tree-on-interrupt` | PR RAISED (#2478) |
 | 2026-12-14 | none | none | NO SUITABLE ISSUE |
 | 2026-12-13 | none | none | NO SUITABLE ISSUE |
 | 2026-12-13 | none | none | NO SUITABLE ISSUE |
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
-| 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | READY FOR REVIEW |
+| 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | PR RAISED (#2479) |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-25 ~03:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except this log; `main` was already level with `upstream/main` at `e8a54c55`)
+
+**Setup:** The fork's `main` already matched `upstream/main`, so there was nothing to fast-forward. The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read github.com's public pages: open issues page 1 (#2389 to #2475) and open PRs pages 1-2 (#2400 to #2479).
+
+**What changed since the last run:**
+- **New issues:** none. #2475 is still the newest.
+- **New PRs:** #2476 (#2419), #2477 (#2331), #2478 (#2173) and #2479 (#2139), all from harshrawat-14, so the branches from earlier runs have been raised. I changed their rows in the summary table to "PR RAISED".
+
+**Why nothing was picked:** every open issue on page 1 still has an open PR, is claimed, or is blocked, as in earlier runs. #2473 and #2475 are both claimed by haybraham360 (PR #2474, and #2475 waits on it).
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:**
+- #2476 and hunkyukang's PR #2429 both fix #2419, so expect a maintainer to choose one of them.
+- PR #2232 (another contributor's) still competes with `fix/2213-live-save-marked-values`. `fix/2021-session-env-variables` hasn't been raised yet; rebase it on `main` before you do.
 
 ---
 
