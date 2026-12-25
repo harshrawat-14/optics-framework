@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-25 | none (new #2480 is claimed by its author: "I'm working on a fix"; new PRs #2486, #2487 are CI only) | none | NO SUITABLE ISSUE |
 | 2026-12-25 | none (no new issues since #2475; the only new PRs, #2476-#2479, are Harsh's own) | none | NO SUITABLE ISSUE |
 | 2026-12-24 | none (new #2473 has PR #2474 from its author; new #2475 claimed by its author and builds on unmerged #2474) | none | NO SUITABLE ISSUE |
 | 2026-12-24 | none (no new issues since #2469 or PRs since #2471) | none | NO SUITABLE ISSUE |
@@ -36,6 +37,25 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | PR RAISED (#2479) |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-25 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except this log)
+
+**Setup:** I fast-forwarded the fork's `main` from `e8a54c55` to `upstream/main` at `b52b91a1` and pushed it to origin. The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read github.com's public pages: open issues page 1 (#2391 to #2480) and open PRs page 1 (#2441 to #2487).
+
+**What changed since the last run:**
+- **New issue [#2480](https://github.com/mozarkai/optics-framework/issues/2480)**, "Execute Script runs a script twice on Playwright Chromium when its error mentions 'return'" (SyedMoin-lab). The author writes "I'm working on a fix" and notes that PR #2426 changes the same condition in `_evaluate` (`playwright.py`).
+- **New PRs:** #2486 and #2487 (chinmayajha), both CI changes with no linked issue.
+
+**Why nothing was picked:** #2480's author has claimed it, and it overlaps with open PR #2426. Every other open issue on page 1 still has an open PR, is claimed, or is blocked, as in earlier runs.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:**
+- Unchanged from earlier runs: #2476 competes with PR #2429 (#2419), and PR #2232 competes with `fix/2213-live-save-marked-values`. `fix/2021-session-env-variables` hasn't been raised yet; rebase it on `main` before you do.
 
 ---
 
