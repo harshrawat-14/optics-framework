@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-26 | none (new #2503, #2501 have PRs #2504, #2502 from their authors; #2491-#2500 are design-first features) | none | NO SUITABLE ISSUE |
 | 2026-12-26 | none (no new issues since #2480; new PR #2490 from #2480's author covers it) | none | NO SUITABLE ISSUE |
 | 2026-12-25 | none (new #2480 is claimed by its author: "I'm working on a fix"; new PRs #2486, #2487 are CI only) | none | NO SUITABLE ISSUE |
 | 2026-12-25 | none (no new issues since #2475; the only new PRs, #2476-#2479, are Harsh's own) | none | NO SUITABLE ISSUE |
@@ -38,6 +39,27 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | PR RAISED (#2479) |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-26 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except this log)
+
+**Setup:** The fork's `main` already matched `upstream/main` at `09ae08da`, so no fast-forward was needed. The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read github.com's public pages: open issues page 1 (#2427 to #2503) and open PRs page 1 (#2442 to #2504).
+
+**What changed since the last run:**
+- **New issue [#2503](https://github.com/mozarkai/optics-framework/issues/2503)**, "Web text locator matches inside longer words" (harishsehlangia). PR #2504 from the same author covers it.
+- **New issue [#2501](https://github.com/mozarkai/optics-framework/issues/2501)**, "BLE voice menu test hears 'health' instead of 'help' on macOS" (labishbardiya). PR #2502 from the same author covers it.
+- **New issues #2491 to #2500** (thakur-patel), all labelled `design-first` and `help wanted`. They cover accessibility checks for every platform, a readable run report, Figma comparison, counting matched elements, equivalent-value comparison, Go Back on iOS and an extension system. These are new features or designs that need a maintainer-agreed design first, and #2498 also needs an iOS device.
+
+**Why nothing was picked:** both new bugs already have their authors' PRs. The new feature requests are design-first, so the routine's no-architecture-change rule rules them out. Every other open issue on page 1 still has an open PR, is claimed, or is blocked, as in earlier runs.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:**
+- Unchanged from earlier runs: #2476 competes with PR #2429 (#2419), and PR #2232 competes with `fix/2213-live-save-marked-values`. `fix/2021-session-env-variables` hasn't been raised yet; rebase it on `main` before you do.
+- If you want to take on one of the design-first issues (#2496, counting matched elements, looks smallest), it needs a design agreed with the maintainers before any code.
 
 ---
 
