@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-28 | none (new #2505-#2517 each have their authors' PR except #2509, an intended OCR default change that needs a maintainer decision) | none | NO SUITABLE ISSUE |
 | 2026-12-26 | none (new #2503, #2501 have PRs #2504, #2502 from their authors; #2491-#2500 are design-first features) | none | NO SUITABLE ISSUE |
 | 2026-12-26 | none (no new issues since #2480; new PR #2490 from #2480's author covers it) | none | NO SUITABLE ISSUE |
 | 2026-12-25 | none (new #2480 is claimed by its author: "I'm working on a fix"; new PRs #2486, #2487 are CI only) | none | NO SUITABLE ISSUE |
@@ -39,6 +40,32 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | PR RAISED (#2479) |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-28 ~03:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except this log)
+
+**Setup:** I fast-forwarded the fork's `main` from `09ae08da` to `upstream/main` at `def75f97` and pushed it. The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read github.com's public pages instead: open issues page 1 (#2465 to #2517) and open PRs page 1 (#2452 to #2520).
+
+**What changed since the last run:**
+- **[#2505](https://github.com/mozarkai/optics-framework/issues/2505)** (chrome whole-word match), **[#2507](https://github.com/mozarkai/optics-framework/issues/2507)** (tn3270 whole-word match), **[#2511](https://github.com/mozarkai/optics-framework/issues/2511)** (Playwright dialog answer), **[#2513](https://github.com/mozarkai/optics-framework/issues/2513)** (generated suite ignores strict match), **[#2515](https://github.com/mozarkai/optics-framework/issues/2515)** (MCP check passes timeout_s), **[#2517](https://github.com/mozarkai/optics-framework/issues/2517)** (Wait For Response with a lowercase method): each one has an open PR from its own author (#2506, #2508, #2512, #2514, #2516, #2518).
+- **[#2509](https://github.com/mozarkai/optics-framework/issues/2509)**, "a text locator matches inside a longer word by default" (OCR, harishsehlangia): no PR yet. I skipped it for three reasons:
+  - It deliberately changes the default OCR matching, which issue #725 chose on purpose.
+  - The issue itself names a trade-off: noisy OCR text, such as TV webcams in #2462.
+  - It suggests a new opt-in config setting.
+
+  That makes it a behaviour and config decision for the maintainers, not a minimal bug fix. Its author has also followed each of their sister issues (#2503, #2505, #2507) with their own PR within hours.
+- New PR #2520 (ARYANK-08) is a runner feature with no free issue behind it.
+
+**Why nothing was picked:** every new bug already has a PR from its author except #2509, which needs a design decision. The rest of the open issues on page 1 are still covered, claimed, design-first or blocked, as in earlier runs.
+
+**Tests or lint:** none run, since there was no code change.
+
+**For Harsh:**
+- Unchanged: #2476 competes with PR #2429 (#2419), and PR #2232 competes with `fix/2213-live-save-marked-values`. `fix/2021-session-env-variables` hasn't been raised yet; rebase it on `main` before you do.
+- If the maintainers agree to #2509's design (whole-word OCR by default plus an opt-in partial setting) and its author doesn't raise a PR, it would be a reasonable next pick.
 
 ---
 
