@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-28 | none (new #2521, #2523, #2524, #2529 each have their author's PR #2522, #2525, #2526, #2530; #2509 still needs a maintainer decision) | none | NO SUITABLE ISSUE |
 | 2026-12-28 | none (new #2505-#2517 each have their authors' PR except #2509, an intended OCR default change that needs a maintainer decision) | none | NO SUITABLE ISSUE |
 | 2026-12-26 | none (new #2503, #2501 have PRs #2504, #2502 from their authors; #2491-#2500 are design-first features) | none | NO SUITABLE ISSUE |
 | 2026-12-26 | none (no new issues since #2480; new PR #2490 from #2480's author covers it) | none | NO SUITABLE ISSUE |
@@ -40,6 +41,20 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | PR RAISED (#2479) |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-28 ~15:30 UTC run: no suitable issue
+
+**Status:** NO SUITABLE ISSUE (nothing pushed except this log)
+
+**Setup:** I fast-forwarded the fork's `main` to `upstream/main` (`def75f97`), and the push said "Everything up-to-date". The GitHub REST API is still refused for `mozarkai/optics-framework`, so I read the first page of open issues (#2475 to #2529) and the first page of open PRs (#2466 to #2530) on github.com.
+
+**What changed since the last run:**
+- **[#2521](https://github.com/mozarkai/optics-framework/issues/2521)** (Playwright long press on a frozen page), **[#2523](https://github.com/mozarkai/optics-framework/issues/2523)** (Selenium/Chrome long press on a frozen page), **[#2524](https://github.com/mozarkai/optics-framework/issues/2524)** (Chrome long press capped at 30 s): all from haybraham360, with their own PRs #2522, #2525 and #2526.
+- **[#2529](https://github.com/mozarkai/optics-framework/issues/2529)** (farm Chrome starts slowly and fails with IndexError in `test_device_pool.py`): its author suchz01 opened PR #2530.
+- **[#2509](https://github.com/mozarkai/optics-framework/issues/2509)** still has no PR. It remains skipped: it changes the default OCR matching on purpose, and that needs a maintainer decision (see the 03:30 entry).
+- New PRs #2527 (perf, OCR polling) and #2528 (Appium visibility) have no free issue behind them.
 
 ---
 
