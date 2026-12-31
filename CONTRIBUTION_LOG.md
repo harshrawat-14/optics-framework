@@ -7,6 +7,7 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 
 | Date (UTC) | Issue | Branch | Status |
 |---|---|---|---|
+| 2026-12-31 | [#2538](https://github.com/mozarkai/optics-framework/issues/2538) | `fix/2538-index-past-exact-matches` | READY FOR REVIEW (the reporter offered a PR on 2026-12-29 and none has appeared yet) |
 | 2026-12-31 | none (no new issues since #2549 or PRs since #2550; #2538 still claimed by its author, who offered a PR two days ago, none yet; #2509 still needs a maintainer decision) | none | NO SUITABLE ISSUE |
 | 2026-12-30 | none (new #2547, #2549 have their author's PRs #2548, #2550; #2538 still claimed by its author, opened a day ago, no PR yet; #2509 still needs a maintainer decision) | none | NO SUITABLE ISSUE |
 | 2026-12-30 | none (new #2538 claimed by its author, who has a fix and will open the PR; new #2539, #2541, #2543 have their author's PRs #2540, #2542, #2544; #2509 still needs a maintainer decision) | none | NO SUITABLE ISSUE |
@@ -46,6 +47,48 @@ Nothing here has been raised as a PR. Harsh reviews each branch and opens the PR
 | 2026-12-12 | none | none | NO SUITABLE ISSUE |
 | 2026-12-11 | [#2139](https://github.com/mozarkai/optics-framework/issues/2139) | `fix/2139-completion-git-bash` | PR RAISED (#2479) |
 | 2026-12-11 | [#2021](https://github.com/mozarkai/optics-framework/issues/2021) | `fix/2021-session-env-variables` | READY FOR REVIEW |
+
+---
+
+## 2026-12-31 ~15:30 UTC run: #2538 ready for review
+
+**Issue:** [#2538](https://github.com/mozarkai/optics-framework/issues/2538), "fix: `index=` past the last exact match presses a partial match on Playwright and Selenium, and the step passes" (SuneetMalhotra)
+
+**Status:** READY FOR REVIEW
+
+**Branch:** `fix/2538-index-past-exact-matches` (one commit, `18b92733`), compare: https://github.com/mozarkai/optics-framework/compare/main...harshrawat-14:optics-framework:fix/2538-index-past-exact-matches
+
+**Setup:** `upstream/main` moved to `d17a2d2d` (three Appium iOS app-version fixes), and the fork's `main` was fast-forwarded and pushed. The REST API is still refused for upstream, so I read the github.com pages. New issue #2557 has its author's PR #2558. The new PRs #2552 to #2556 are not for an open issue that lacks a PR. #2538 still has no PR, no assignee and no comment except the bot's, two and a half days after it was opened, so I took it, as the last two runs suggested.
+
+**Root cause:** both locators try candidate queries from most specific to least: exact text, then partial text, plus role, label and similar candidates. `find` moved on to a looser candidate whenever a stricter one had matches but fewer than `index + 1`. So `index=2` with two exact "Delete" matches took the third node of the partial pass, "Delete account". `count` already stopped at the first candidate that matches, so `find` and `count` disagreed.
+
+**What changed:**
+- `optics_framework/engines/drivers/playwright_locator.py`: `_first_match` returns as soon as a candidate has any match. An index past those matches gives `None` and the step fails with E0201.
+- `optics_framework/engines/drivers/selenium_locator.py`: `find` stops at the first query with a match, the same rule `count` uses.
+
+Behaviour changes only when `index > 0` and the index runs past the first candidate that matches. With `index=0`, and wherever earlier candidates match nothing, the code behaves as before. Every caller passes either the step's `index` or 0. Those callers are `playwright_find_element`, `playwright_page_source`, `selenium_find_element`, `selenium_page_source`, and `count`, `is_present` and `is_visible`.
+
+**Why the architecture is unaffected:** the change is a loop exit condition in two existing private paths. There is no new API, configuration, dependency or layer.
+
+**Tests added:** one `run_project` journey in each of `tests/integration/test_playwright_journey.py` and `tests/integration/test_selenium_journey.py`, against a real Chromium. The page has two "Delete" buttons and one "Delete account" button. `index=1` presses the second row and passes. `index=2` must fail with E0201. Both tests failed before the fix (each run passed after pressing "Delete account") and pass after it.
+
+**Full suite:** `poetry run pytest` on the branch exited 0: about 2,813 passed, 75 skipped (devices, simulators, Electron, robot, WebKit, and Whisper or EasyOCR models that the proxy blocks), 1 xfail, 0 failed. Since the branch has no failures, I did not do a separate full run on main. It would differ only by the two new tests.
+
+**Lint:** `pre-commit run` on the four changed files passed: ruff, ruff-tests, test quality, layer order, sonar rules, bandit, whitespace and gitleaks.
+
+**Double-check before raising the PR:**
+- The reporter (SuneetMalhotra) said on 2026-12-29 that they have a fix with tests and offered to open the PR. Check the issue first. If their PR has appeared, do not raise this one, or ask on the issue.
+- Lookups that used to rely on falling through on purpose now fail. Example: a CSS-looking value such as `#Trending` with `index=1`, where `page.locator("#Trending")` matches one node and a text match is the second. That index was already inconsistent with `count`, but it is a behaviour change.
+- On Selenium, `find` counts a hidden file input as a match when it is not checking on-screen visibility, and `count` does not. In the rare case where a query's only matches are hidden file inputs, `find` now stops at that query.
+
+**Suggested PR title:** `fix(locate): fail an index past the exact matches instead of pressing a partial match`
+
+**Suggested PR description:**
+> Fixes #2538.
+>
+> On Playwright and Selenium, `find` went on to the next, looser candidate whenever the most specific candidate matched fewer nodes than the index. So `Press Element,Delete,index=2` on a page with two "Delete" buttons and a "Delete account" button pressed "Delete account" and passed. `count` already treats the first candidate that matches as what the page holds. `find` now uses the same rule, so an index past those matches finds nothing and the step fails with E0201, as any other missing element does. An index of 0, and a candidate with no match, behave as before.
+>
+> Tests: one `run_project` journey per driver against a real Chromium. `index=1` presses the second row, and `index=2` fails with E0201.
 
 ---
 
