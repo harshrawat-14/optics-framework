@@ -163,6 +163,27 @@ def test_a_hidden_element_is_present_but_not_found_to_act_on(tmp_path, server_ur
     assert report.find(".//kw[@name='Press Element'][@status='FAIL']").get("code") == "E0201"
 
 
+def test_an_index_past_the_exact_matches_fails_instead_of_pressing_a_partial_match(tmp_path, server_url):
+    page = tmp_path / "rows.html"
+    page.write_text(
+        "<button onclick=\"document.body.append('Deleted row 1')\">Delete</button>"
+        "<button onclick=\"document.body.append('Deleted row 2')\">Delete</button>"
+        "<button onclick=\"document.body.append('Account deleted')\">Delete account</button>",
+        encoding="utf-8",
+    )
+    project = _project(tmp_path, server_url, [
+        f"Launch Other App,{page.as_uri()}",
+        "Press Element,Delete,index=1",
+        "Assert Presence,Deleted row 2,2",
+        "Press Element,Delete,index=2",
+    ])
+
+    assert run_project(project, use_printer=False) is False
+    report = ET.parse(tmp_path / "execution_output" / "junit_output.xml")  # nosec B314
+    press = report.findall(".//kw[@name='Press Element']")
+    assert [(kw.get("status"), kw.get("code")) for kw in press] == [("PASS", None), ("FAIL", "E0201")]
+
+
 def test_native_dropdown_fails_without_clicking_an_unrelated_button(tmp_path, server_url):
     project = _project(tmp_path, server_url, [
         f"Launch Other App,{(FIXTURE / 'state.html').as_uri()}",

@@ -178,6 +178,28 @@ def test_strict_element_match_tells_a_near_miss_from_the_label(tmp_path, engine)
     assert run_project(loose, use_printer=False) is True
 
 
+ROWS_AND_ACCOUNT = (
+    "<button onclick=\"document.body.append('Deleted row 1')\">Delete</button>"
+    "<button onclick=\"document.body.append('Deleted row 2')\">Delete</button>"
+    "<button onclick=\"document.body.append('Account deleted')\">Delete account</button>"
+)
+
+
+@pytest.mark.parametrize("engine", JOURNEY_ENGINES)
+def test_an_index_past_the_exact_matches_fails_instead_of_pressing_a_partial_match(tmp_path, engine):
+    page = tmp_path / "rows.html"
+    page.write_text(ROWS_AND_ACCOUNT, encoding="utf-8")
+    project = _project(tmp_path, [
+        "Press Element,Delete,index=1",
+        "Assert Presence,Deleted row 2,2",
+        "Press Element,Delete,index=2",
+    ], config=_browser_config(engine), launch_url=page.as_uri())
+
+    assert run_project(project, use_printer=False) is False
+    press = _report(project).findall(".//kw[@name='Press Element']")
+    assert [(kw.get("status"), kw.get("code")) for kw in press] == [("PASS", None), ("FAIL", "E0201")]
+
+
 @pytest.mark.parametrize(("enabled", "failed", "devices"), [
     pytest.param(True, True, (), id="failure"),
     pytest.param(True, False, (), id="success"),

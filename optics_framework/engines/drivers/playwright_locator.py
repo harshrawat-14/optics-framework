@@ -205,13 +205,12 @@ def _first_in_frames(
 def _first_match(
     options: list[Any], index: int, visible_only: bool, on_screen: bool, run: Callable, framed: bool = False,
 ) -> tuple[Any | None, int]:
-    counted = 0
     for locator in options:
         match, count = _nth_match(locator, index, visible_only, on_screen, run, framed)
-        if match is not None:
+        # The most specific candidate that matches is what the document holds, so an index past it finds nothing.
+        if count:
             return match, count
-        counted = counted or count  # the most specific candidate that matches is what the document holds
-    return None, counted
+    return None, 0
 
 
 def is_present(driver: Playwright, element: str, *, exact: bool = False) -> bool:

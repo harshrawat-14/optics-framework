@@ -29,9 +29,11 @@ def find(driver: Any, element: str, index: int = 0, *, visible_only: bool = True
     looks = poll_wait.Looks(_POLL_INTERVAL_S, time.monotonic() + timeout_s)
     while True:
         for query in queries:
-            matches = _matches(webdriver, query, visible_only, on_screen, file_inputs=not on_screen)
-            if len(matches) > index:
-                return matches[index]
+            # The first query that matches is what the page holds, as in ``count``, so an index past it finds nothing.
+            if matches := _matches(webdriver, query, visible_only, on_screen, file_inputs=not on_screen):
+                if len(matches) > index:
+                    return matches[index]
+                break
         if looks.over():
             return None
 
